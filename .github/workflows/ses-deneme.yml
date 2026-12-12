@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        motor: [chatterbox, omnivoice, voxcpm2]
+        motor: [voxcpm2_v2]
     steps:
       - uses: actions/checkout@v4
 
@@ -42,7 +42,7 @@ jobs:
           case "${{ matrix.motor }}" in
             chatterbox) pip install -q "chatterbox-tts @ git+https://github.com/resemble-ai/chatterbox.git" ;;
             omnivoice)  pip install -q omnivoice ;;
-            voxcpm2)    pip install -q voxcpm ;;
+            voxcpm2*)   pip install -q voxcpm ;;
           esac
 
       - name: Ses uret

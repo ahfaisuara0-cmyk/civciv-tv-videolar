@@ -59,6 +59,24 @@ elif MOTOR == "voxcpm2":
                                     inference_timesteps=10), sr)
         yaz(f"cocuk_{k}", m.generate(text="(A cheerful little child with a bright, happy voice)" + t,
                                      cfg_value=2.0, inference_timesteps=10), sr)
+elif MOTOR == "voxcpm2_v2":
+    # İkinci tur: daha yavaş ve neşeli çocuk sesi için tarif ve tam kopyalama denemeleri
+    import torch
+    from voxcpm import VoxCPM
+    m = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False)
+    sr = m.tts_model.sample_rate
+    PUCK_METIN = "Merhaba arkadaşlar. Ben Civciv. Bugün birlikte öğreneceğiz. Şimdi oyun zamanı. Hadi başlayalım."
+    VARYANT = {
+        "tarif_en": dict(onek="(A cheerful five-year-old child, high-pitched, bright and playful voice, speaking slowly and clearly)"),
+        "tarif_tr": dict(onek="(Beş yaşında neşeli bir çocuk, ince ve parlak sesli, oyuncu, yavaş ve tane tane konuşuyor)"),
+        "puck_tam": dict(prompt_wav_path="ref/puck.wav", prompt_text=PUCK_METIN, reference_wav_path="ref/puck_neseli.wav"),
+        "puck_yavas": dict(onek="(cheerful and excited, speaking slowly and clearly)", reference_wav_path="ref/puck_neseli.wav"),
+    }
+    for ad, v in VARYANT.items():
+        v = dict(v); onek = v.pop("onek", "")
+        for k, t in CUMLELER.items():
+            torch.manual_seed(42)
+            yaz(f"{ad}_{k}", m.generate(text=onek + t, cfg_value=2.0, inference_timesteps=16, **v), sr)
 else:
     sys.exit(f"bilinmeyen motor: {MOTOR}")
 print(f"toplam {time.time() - t0:.0f} sn")
