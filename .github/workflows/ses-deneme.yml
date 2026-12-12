@@ -1,0 +1,53 @@
+name: Civciv ses deneme
+
+# Sadece ses-deneme dalında çalışır; main'e hiçbir şey yazmaz.
+# Sonuçlar çalışmanın "Artifacts" bölümünden indirilir.
+on:
+  push:
+    branches: [ses-deneme]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deneme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [chatterbox, omnivoice, voxcpm2]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Model onbellegi
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: deneme-${{ matrix.motor }}-v1
+
+      - name: Kurulum
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libsndfile1 > /dev/null
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q soundfile numpy
+          case "${{ matrix.motor }}" in
+            chatterbox) pip install -q "chatterbox-tts @ git+https://github.com/resemble-ai/chatterbox.git" ;;
+            omnivoice)  pip install -q omnivoice ;;
+            voxcpm2)    pip install -q voxcpm ;;
+          esac
+
+      - name: Ses uret
+        run: python tools/ses_deneme.py ${{ matrix.motor }} cikti
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ses-${{ matrix.motor }}
+          path: cikti/
+          retention-days: 14
