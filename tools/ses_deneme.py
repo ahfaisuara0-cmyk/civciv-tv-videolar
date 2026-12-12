@@ -49,14 +49,16 @@ elif MOTOR == "omnivoice":
         yaz(f"cocuk_{k}", m.generate(text=t, instruct="female, child, high pitch")[0], 24000)
 
 elif MOTOR == "voxcpm2":
+    import torch
     from voxcpm import VoxCPM
+    torch.manual_seed(42)
     m = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False)
     sr = m.tts_model.sample_rate
     for k, t in CUMLELER.items():
         yaz(f"puck_{k}", m.generate(text=t, reference_wav_path=REF, cfg_value=2.0,
-                                    inference_timesteps=10, seed=42), sr)
+                                    inference_timesteps=10), sr)
         yaz(f"cocuk_{k}", m.generate(text="(A cheerful little child with a bright, happy voice)" + t,
-                                     cfg_value=2.0, inference_timesteps=10, seed=42), sr)
+                                     cfg_value=2.0, inference_timesteps=10), sr)
 else:
     sys.exit(f"bilinmeyen motor: {MOTOR}")
 print(f"toplam {time.time() - t0:.0f} sn")
