@@ -1,14 +1,17 @@
 name: Civciv ses deneme
 
 # Sadece ses-deneme dalında çalışır; main'e hiçbir şey yazmaz.
-# Sonuçlar çalışmanın "Artifacts" bölümünden indirilir.
+# Sesler bu dalın deneme-sonuc/ klasörüne kaydedilir.
 on:
   push:
     branches: [ses-deneme]
+    paths:
+      - "tools/ses_deneme.py"
+      - ".github/workflows/ses-deneme.yml"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   deneme:
@@ -45,9 +48,11 @@ jobs:
       - name: Ses uret
         run: python tools/ses_deneme.py ${{ matrix.motor }} cikti
 
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: ses-${{ matrix.motor }}
-          path: cikti/
-          retention-days: 14
+      - name: Sesleri dala kaydet
+        run: |
+          mkdir -p deneme-sonuc && cp cikti/*.wav deneme-sonuc/
+          git config user.name "Civciv TV"
+          git config user.email "civciv@local"
+          git add deneme-sonuc
+          git commit -m "Deneme sesleri: ${{ matrix.motor }}" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase -q origin ses-deneme && git push origin HEAD:ses-deneme && break; sleep $((i*5)); done
