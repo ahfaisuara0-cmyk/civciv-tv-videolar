@@ -1,0 +1,14 @@
+[
+ {
+  "dosya": "ses/deneme_puck_yavas/giris.wav",
+  "metin": "Merhaba arkadaşlar! Ben Civciv. Bugün birlikte renkleri öğreneceğiz!",
+  "sure": 4.48,
+  "uretim_sn": 259.1
+ },
+ {
+  "dosya": "ses/deneme_puck_yavas/elma.wav",
+  "metin": "Bak, bu bir elma. Elma kırmızı! Hadi birlikte söyleyelim: Kırmızı!",
+  "sure": 6.08,
+  "uretim_sn": 320.8
+ }
+]
